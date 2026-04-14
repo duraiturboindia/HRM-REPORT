@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REVAT - Employee Self Service Portal</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2196F3;
+            --sidebar-bg: #1a237e;
+            --sidebar-text: #fff;
+            --card-bg: #fff;
+            --header-bg: #1565C0;
+            --green: #4CAF50;
+            --red: #f44336;
+            --orange: #FF9800;
+            --teal: #009688;
+            --purple: #9C27B0;
+            --light-bg: #f0f2f5;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            background: var(--light-bg);
+        }
+
+        /* TOP NAV */
+        .top-nav {
+            background: var(--header-bg);
+            color: white;
+            padding: 0 15px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .top-nav .brand {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #FFD700;
+        }
+
+        .top-nav .portal-title {
+            font-size: 13px;
+            color: #e3f2fd;
+        }
+
+        .top-nav .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .top-nav .zoom-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .top-nav .zoom-controls button {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .top-nav .zoom-controls button:hover {
+            background: rgba(255,255,255,0.4);
+        }
+
+        .reset-btn {
+            background: #FF5722;
+            border: none;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .user-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .user-badge:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* MAIN LAYOUT */
+        .main-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 200px;
+            background: var(--sidebar-bg);
+            color: white;
+            overflow-y: auto;
+            flex-shrink: 0;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.2) transparent;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-section {
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-section-header {
+            padding: 10px 15px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(255,255,255,0.1);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+            user-select: none;
+        }
+
+        .sidebar-section-header:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .sidebar-section-header .icon {
+            font-size: 14px;
+        }
+
+        .sidebar-section-header.active {
+            background: var(--primary);
+        }
+
+        .sidebar-sub {
+            list-style: none;
+            display: none;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .sidebar-sub.open {
+            display: block;
+        }
+
+        .sidebar-sub li a {
+            display: block;
+            padding: 8px 15px 8px 30px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-size: 11px;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-sub li a:hover,
+        .sidebar-sub li a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: #FFD700;
+        }
+
+        /* CONTENT AREA */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            background: var(--light-bg);
+        }
+
+        /* LEAVE SUMMARY CARDS */
+        .leave-cards {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .leave-card {
+            flex: 1;
+            background: white;
+            border-radius: 8px;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            min-width: 0;
+        }
+
+        .leave-card .lc-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .leave-card .lc-icon.casual { background: #e3f2fd; color: #1976D2; }
+        .leave-card .lc-icon.sick { background: #fce4ec; color: #C62828; }
+        .leave-card .lc-icon.comp { background: #e8f5e9; color: #2E7D32; }
+
+        .leave-card .lc-info .lc-title {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .leave-card .lc-info .lc-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        /* DASHBOARD GRID */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr 220px;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* PROFILE CARD */
+        .profile-card {
+            background: linear-gradient(135deg, #1565C0, #0D47A1);
+            border-radius: 10px;
+            padding: 15px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            border: 3px solid rgba(255,255,255,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-name {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .profile-id {
+            font-size: 12px;
+            background: rgba(255,255,255,0.2);
+            padding: 2px 10px;
+            border-radius: 10px;
+            margin: 4px 0 10px;
+        }
+
+        .profile-details {
+            width: 100%;
+            font-size: 10px;
+            text-align: left;
+        }
+
+        .profile-details .pd-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .profile-details .pd-label {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .profile-details .pd-value {
+            font-weight: 600;
+            text-align: right;
+            max-width: 120px;
+            font-size: 9px;
+        }
+
+        /* INFO PANEL */
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #1976D2, #42A5F5);
+            border-radius: 10px;
+            padding: 15px;
+            color: white;
+            font-size: 13px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-banner::before {
+            content: '';
+            position: absolute;
+            right: -20px;
+            top: -20px;
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .welcome-banner .wb-emoji {
+            font-size: 18px;
+        }
+
+        .time-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .time-card {
+            border-radius: 10px;
+            padding: 15px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .time-card.in-time { background: linear-gradient(135deg, #43A047, #66BB6A); }
+        .time-card.out-time { background: linear-gradient(135deg, #E53935, #EF5350); }
+
+        .time-card .tc-label {
+            font-size: 11px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .time-card .tc-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        /* PAYSLIP DONUT */
+        .payslip-card {
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .payslip-card .pc-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .payslip-chart-container {
+            position: relative;
+            width: 160px;
+            height: 160px;
+        }
+
+        .payslip-center-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .payslip-center-text .pct-label {
+            font-size: 9px;
+            color: #666;
+        }
+
+        .payslip-center-text .pct-value {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1565C0;
+        }
+
+        /* SECOND ROW */
+        .second-row {
+            display: grid;
+            grid-template-columns: 250px 1fr 220px;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* HOLIDAY LIST */
+        .panel-card {
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .panel-card .panel-header {
+            font-size: 12px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .holiday-table {
+            width: 100%;
+            font-size: 10px;
+            border-collapse: collapse;
+        }
+
+        .holiday-table th {
+            background: #1565C0;
+            color: white;
+            padding: 5px 8px;
+            text-align: left;
+        }
+
+        .holiday-table td {
+            padding: 5px 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .holiday-table tr:hover td {
+            background: #f5f5f5;
+        }
+
+        /* EMPLOYEE DIRECTORY */
+        .emp-dir {
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .emp-dir .ed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .emp-dir .ed-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .emp-dir .ed-search {
+            border: 1px solid #ddd;
+            border-radius: 15px;
+            padding: 4px 12px;
+            font-size: 11px;
+            outline: none;
+            width: 150px;
+        }
+
+        .emp-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 8px;
+            max-height: 140px;
+            overflow-y: auto;
+        }
+
+        .emp-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 4px;
+            padding: 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .emp-item:hover {
+            background: #f0f4ff;
+        }
+
+        .emp-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .emp-item .emp-name {
+            font-size: 9px;
+            color: #555;
+            line-height: 1.2;
+        }
+
+        /* MINI CALENDAR */
+        .mini-calendar {
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .cal-header {
+            background: #1565C0;
+            color: white;
+            border-radius: 6px;
+            padding: 6px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .cal-header button {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 0 4px;
+        }
+
+        .cal-grid {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10px;
+        }
+
+        .cal-grid th {
+            text-align: center;
+            padding: 3px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .cal-grid td {
+            text-align: center;
+            padding: 4px 2px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .cal-grid td:hover {
+            background: #e3f2fd;
+        }
+
+        .cal-grid td.today {
+            background: #1565C0;
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+        }
+
+        .cal-grid td.holiday {
+            background: #ffcdd2;
+            color: #c62828;
+            border-radius: 50%;
+        }
+
+        .cal-grid td.weekend {
+            color: #e53935;
+        }
+
+        /* BOTTOM ROW */
+        .bottom-row {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 10px;
+        }
+
+        /* PMS CHART */
+        .pms-card {
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .pms-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .pms-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .pms-legend {
+            display: flex;
+            gap: 10px;
+            font-size: 9px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+        }
+
+        /* ATTENDANCE TABLE */
+        .attendance-table {
+            width: 100%;
+            font-size: 10px;
+            border-collapse: collapse;
+        }
+
+        .attendance-table th {
+            background: #1565C0;
+            color: white;
+            padding: 6px 10px;
+            text-align: left;
+        }
+
+        .attendance-table td {
+            padding: 6px 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .attendance-table tr:nth-child(even) td {
+            background: #fafafa;
+        }
+
+        .attendance-table tr:hover td {
+            background: #e3f2fd;
+        }
+
+        /* STATUS BADGE */
+        .status-badge {
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        .status-badge.present { background: #e8f5e9; color: #2E7D32; }
+        .status-badge.absent { background: #ffebee; color: #C62828; }
+        .status-badge.leave { background: #fff3e0; color: #E65100; }
+        .status-badge.wfh { background: #e3f2fd; color: #1565C0; }
+
+        /* SCROLLBAR */
+        .content-area::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .content-area::-webkit-scrollbar-thumb {
+            background: #bbb;
+            border-radius: 3px;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            width: 400px;
+            max-width: 90vw;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .modal-box h3 {
+            font-size: 16px;
+            color: #1565C0;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .modal-box .form-group {
+            margin-bottom: 12px;
+        }
+
+        .modal-box .form-group label {
+            display: block;
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .modal-box .form-group input,
+        .modal-box .form-group select,
+        .modal-box .form-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .modal-box .form-group input:focus,
+        .modal-box .form-group select:focus {
+            border-color: #1565C0;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .btn-primary { background: #1565C0; color: white; }
+        .btn-primary:hover { background: #0D47A1; }
+        .btn-secondary { background: #e0e0e0; color: #333; }
+        .btn-secondary:hover { background: #bdbdbd; }
+
+        /* NOTIFICATION */
+        .notification {
+            position: fixed;
+            top: 60px;
+            right: 20px;
+            background: #43A047;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 12px;
+            z-index: 2000;
+            transform: translateX(200px);
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        /* PUNCH BUTTON */
+        .punch-btn {
+            padding: 6px 15px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .punch-btn.punch-in {
+            background: #43A047;
+            color: white;
+        }
+
+        .punch-btn.punch-out {
+            background: #E53935;
+            color: white;
+        }
+
+        .punch-btn:hover {
+            opacity: 0.85;
+            transform: scale(1.03);
+        }
+
+        /* SIDEBAR TOGGLE */
+        .sidebar-toggle {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid,
+            .second-row,
+            .bottom-row {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                width: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOP NAVIGATION -->
+<div class="top-nav">
+    <div style="display:flex;align-items:center;gap:20px;">
+        <div class="brand">REVAT</div>
+        <div class="portal-title">Chakradhara Aerospace and Cargo Private Limited - ADI: Employee Self Service Portal</div>
+    </div>
+    <div class="nav-right">
+        <div class="zoom-controls">
+            <span>50%</span>
+            <button onclick="zoomOut()">−</button>
+            <button onclick="zoomIn()">+</button>
+        </div>
+        <button class="reset-btn" onclick="resetDashboard()">Reset</button>
+        <div class="user-badge" onclick="toggleUserMenu()">
+            👤 SAKTHIVEL.G ▾
+        </div>
+    </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main-layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <ul class="sidebar-menu">
+            <!-- Dashboard -->
+            <li class="sidebar-section">
+                <div class="sidebar-section-header active" onclick="toggleSection(this)">
+                    <span><span class="icon">🏠</span> Dashboard</span> <span>▾</span>
+                </div>
+                <ul class="sidebar-sub open">
+                    <li><a href="#" class="active" onclick="showSection('dashboard')">▸ Dashboard</a></li>
+                </ul>
+            </li>
+
+            <!-- Employee -->
+            <li class="sidebar-section">
+                <div class="sidebar-section-header" onclick="toggleSection(this)">
+                    <span><span class="icon">👥</span> Employee</span> <span>▾</span>
+                </div>
+                <ul class="sidebar-sub open">
+                    <li><a href="#" onclick="showSection('profile')">▸ My Profile</a></li>
+                </ul>
+            </li>
+
+            <!-- Time Management -->
+            <li class="sidebar-section">
+                <div class="sidebar-section-header" onclick="toggleSection(this)">
+                    <span><span class="icon">⏱️</span> Time Management</span> <span>▾</span>
+                </div>
+                <ul class="sidebar-sub open">
+                    <li><a href="#" onclick="showSection('daily-attendance')">▸ Daily Attendance</a></li>
+                    <li><a href="#" onclick="showSection('monthly-attendance')">▸ Monthly Attendance</a></li>
+                    <li><a href="#" onclick="showSection('punch-detail')">▸ Punch Detail Day</a></li>
+                    <li><a href="#" onclick="showSection('punch-month')">▸ Punch Details Month</a></li>
+                </ul>
+            </li>
+
+            <!-- Leave Management -->
+            <li class="sidebar-section">
+                <div class="sidebar-section-header" onclick="toggleSection(this)">
+                    <span><span class="icon">📅</span> Leave Management</span> <span>▾</span>
+                </div>
+                <ul class="sidebar-sub open">
+                    <li><a href="#" onclick="openLeaveModal()">▸ Apply Leave / (00Days)</a></li>
+                    <li><a href="#" onclick="openPermissionModal()">▸ Apply Permission / (00Mins)</a></li>
+                    <li><a href="#" onclick="showSection('holidays')">▸ HolidayList</a></li>
+                    <li><a href="#" onclick="showSection('compoff')">▸ CompOff Credit</a></li>
+                    <li><a href="#" onclick="showSection('leave-summary')">▸ Leave Summary</a></li>
+                </ul>
+            </li>
+
+            <!-- Approvals -->
+            <li class="sidebar-section">
+                <div class="sidebar-section-header" onclick="toggleSection(this)">
+                    <span><span class="icon">✅</span> Approvals</span> <span>▾</span>
+                </div>
+                <ul class="sidebar-sub open">
+                    <li><a href="#" onclick="showSection('work-approval')">▸ Work Approval</a></li>
+                </ul>
+            </li>
+
+            <!-- Finance -->
+            <li class="sidebar-section">
+                <div class="sidebar-section-header" onclick="toggleSection(this)">
+                    <span><span class="icon">💰</span> Finance</span> <span>▾</span>
+                </div>
+                <ul class="sidebar-sub open">
+                    <li><a href="#" onclick="showSection('payslip')">▸ PaySlip</a></li>
+                </ul>
+            </li>
+
+            <!-- Report -->
+            <li class="sidebar-section">
+                <div class="sidebar-section-header" onclick="toggleSection(this)">
+                    <span><span class="icon">📊</span> Report</span> <span>▾</span>
+                </div>
+                <ul class="sidebar-sub open">
+                    <li><a href="#" onclick="showSection('reports')">▸ Attendance Report</a></li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div class="content-area" id="contentArea">
+
+        <!-- LEAVE SUMMARY CARDS -->
+        <div class="leave-cards">
+            <div class="leave-card">
+                <div class="lc-icon casual">🏖️</div>
+                <div class="lc-info">
+                    <div class="lc-title">Casual Leave</div>
+                    <div class="lc-value">0</div>
+                </div>
+            </div>
+            <div class="leave-card">
+                <div class="lc-icon sick">🤒</div>
+                <div class="lc-info">
+                    <div class="lc-title">Sick Leave</div>
+                    <div class="lc-value">0</div>
+                </div>
+            </div>
+            <div class="leave-card">
+                <div class="lc-icon comp">🔄</div>
+                <div class="lc-info">
+                    <div class="lc-title">Comp Off</div>
+                    <div class="lc-value" id="compOffValue">0.0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD GRID ROW 1 -->
+        <div class="dashboard-grid">
+
+            <!-- PROFILE CARD -->
+            <div class="profile-card">
+                <div class="profile-avatar">👤</div>
+                <div class="profile-name">SAKTHIVEL.G</div>
+                <div class="profile-id">01011052</div>
+                <div class="profile-details">
+                    <div class="pd-row">
+                        <span class="pd-label">Designation</span>
+                        <span class="pd-value">MANAGER</span>
+                    </div>
+                    <div class="pd-row">
+                        <span class="pd-label">Department</span>
+                        <span class="pd-value">INNOVATION ENGINEERING</span>
+                    </div>
+                    <div class="pd-row">
+                        <span class="pd-label">Reporting</span>
+                        <span class="pd-value">01011753 - GOBI SHANMUGAM</span>
+                    </div>
+                    <div class="pd-row" style="border:none;">
+                        <button class="punch-btn punch-in" id="punchBtn" onclick="togglePunch()" style="margin-top:8px;width:100%;">
+                            🟢 Punch In
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INFO PANEL -->
+            <div class="info-panel">
+                <div class="welcome-banner">
+                    <span class="wb-emoji">🎉</span>
+                    <strong>It's your 15 years 3 months with us at Chakradhara Aerospace and Cargo Private Limited - ADI Keep shining!</strong>
+                    <span class="wb-emoji"> ✨</span>
+                </div>
+                <div class="time-cards">
+                    <div class="time-card in-time">
+                        <div class="tc-label">▲ In Time</div>
+                        <div class="tc-value" id="inTimeDisplay">--:--</div>
+                    </div>
+                    <div class="time-card out-time">
+                        <div class="tc-label">▼ Out Time</div>
+                        <div class="tc-value" id="outTimeDisplay">0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAYSLIP DONUT -->
+            <div class="payslip-card">
+                <div class="pc-title">April 2026 to March 2027</div>
+                <div class="payslip-chart-container">
+                    <canvas id="payslipChart"></canvas>
+                    <div class="payslip-center-text">
+                        <div class="pct-label">PaySlip</div>
+                        <div class="pct-value">2026-27</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD GRID ROW 2 -->
+        <div class="second-row">
+
+            <!-- HOLIDAY LIST -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <span>📋 Holiday List This Week</span>
+                    <span style="font-size:10px;color:#1565C0;cursor:pointer;" onclick="showSection('holidays')">View All</span>
+                </div>
+                <table class="holiday-table">
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Designation</th>
+                            <th>Date Of Joining</th>
+                        </tr>
+                    </thead>
+                    <tbody id="holidayTableBody">
+                        <tr>
+                            <td>Innovation Engineering</td>
+                            <td>Manager</td>
+                            <td>15-Jan-2009</td>
+                        </tr>
+                        <tr>
+                            <td>Operations</td>
+                            <td>Sr. Engineer</td>
+                            <td>20-Mar-2015</td>
+                        </tr>
+                        <tr>
+                            <td>HR</td>
+                            <td>Executive</td>
+                            <td>10-Jun-2020</td>
+                        </tr>
+                        <tr>
+                            <td>Finance</td>
+                            <td>Analyst</td>
+                            <td>05-Sep-2018</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- EMPLOYEE DIRECTORY -->
+            <div class="emp-dir">
+                <div class="ed-header">
+                    <div class="ed-title">👥 Employee Directory</div>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <span style="font-size:11px;color:#666;">🔍</span>
+                        <input type="text" class="ed-search" placeholder="Employee Name..." oninput="filterEmployees(this.value)">
+                    </div>
+                </div>
+                <div class="emp-grid" id="empGrid">
+                </div>
+            </div>
+
+            <!-- MINI CALENDAR -->
+            <div class="mini-calendar">
+                <div class="cal-header">
+                    <button onclick="prevMonth()">‹</button>
+                    <span id="calMonthYear">April 2026</span>
+                    <button onclick="nextMonth()">›</button>
+                </div>
+                <table class="cal-grid">
+                    <thead>
+                        <tr>
+                            <th>Mo</th><th>Tu</th><th>We</th><th>Th</th><th>Fr</th>
+                            <th style="color:#e53935;">Sa</th><th style="color:#e53935;">Su</th>
+                        </tr>
+                    </thead>
+                    <tbody id="calBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- BOTTOM ROW -->
+        <div class="bottom-row">
+
+            <!-- ATTENDANCE LIST -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <span>📊 Attendance List This Week</span>
+                </div>
+                <table class="attendance-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>In</th>
+                            <th>Out</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTableBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- PMS CHART -->
+            <div class="pms-card">
+                <div class="pms-header">
+                    <div class="pms-title">📈 PMS Status 2026 - 2027 ℹ️</div>
+                    <div class="pms-legend">
+                        <div class="legend-item"><div class="legend-dot" style="background:#E53935;"></div><span>E</span></div>
+                        <div class="legend-item"><div class="legend-dot" style="background:#FF9800;"></div><span>MSE</span></div>
+                        <div class="legend-item"><div class="legend-dot" style="background:#4CAF50;"></div><span>ME</span></div>
+                        <div class="legend-item"><div class="legend-dot" style="background:#2196F3;"></div><span>E</span></div>
+                        <div class="legend-item"><div class="legend-dot" style="background:#9C27B0;"></div><span>SSE</span></div>
+                    </div>
+                </div>
+                <canvas id="pmsChart" height="100"></canvas>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- LEAVE APPLICATION MODAL -->
+<div class="modal-overlay" id="leaveModal">
+    <div class="modal-box">
+        <h3>📅 Apply Leave</h3>
+        <div class="form-group">
+            <label>Leave Type</label>
+            <select id="leaveType">
+                <option>Casual Leave</option>
+                <option>Sick Leave</option>
+                <option>Earned Leave</option>
+                <option>Comp Off</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>From Date</label>
+            <input type="date" id="leaveFromDate">
+        </div>
+        <div class="form-group">
+            <label>To Date</label>
+            <input type="date" id="leaveToDate">
+        </div>
+        <div class="form-group">
+            <label>Reason</label>
+            <textarea rows="3" id="leaveReason" placeholder="Enter reason for leave..."></textarea>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal('leaveModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="submitLeave()">Submit</button>
+        </div>
+    </div>
+</div>
+
+<!-- PERMISSION MODAL -->
+<div class="modal-overlay" id="permissionModal">
+    <div class="modal-box">
+        <h3>⏱️ Apply Permission</h3>
+        <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="permDate">
+        </div>
+        <div class="form-group">
+            <label>From Time</label>
+            <input type="time" id="permFromTime">
+        </div>
+        <div class="form-group">
+            <label>To Time</label>
+            <input type="time" id="permToTime">
+        </div>
+        <div class="form-group">
+            <label>Reason</label>
+            <textarea rows="3" id="permReason" placeholder="Enter reason..."></textarea>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal('permissionModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="submitPermission()">Submit</button>
+        </div>
+    </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notification" id="notification"></div>
+
+<script>
+    // ==================== DATA ====================
+    const employees = [
+        { name: 'SAKTHIVEL.G', dept: 'Engineering', color: '#1565C0', initial: 'S' },
+        { name: 'RAVI KUMAR', dept: 'Operations', color: '#2E7D32', initial: 'R' },
+        { name: 'PRIYA M', dept: 'HR', color: '#6A1B9A', initial: 'P' },
+        { name: 'GOBI S', dept: 'Engineering', color: '#E65100', initial: 'G' },
+        { name: 'ANITHA R', dept: 'Finance', color: '#00695C', initial: 'A' },
+        { name: 'KUMAR V', dept: 'IT', color: '#1976D2', initial: 'K' },
+        { name: 'DEVI L', dept: 'HR', color: '#AD1457', initial: 'D' },
+        { name: 'SURESH P', dept: 'Ops', color: '#4527A0', initial: 'S' },
+        { name: 'MEENA T', dept: 'Finance', color: '#558B2F', initial: 'M' },
+        { name: 'RAJA N', dept: 'IT', color: '#BF360C', initial: 'R' },
+        { name: 'LAKSHMI V', dept: 'HR', color: '#283593', initial: 'L' },
+        { name: 'SENTHIL K', dept: 'Eng', color: '#1B5E20', initial: 'S' }
+    ];
+
+    const attendanceData = [
+        { date: 'Mon, 21 Apr', inTime: '09:02', outTime: '18:05', status: 'present' },
+        { date: 'Tue, 22 Apr', inTime: '08:58', outTime: '18:10', status: 'present' },
+        { date: 'Wed, 23 Apr', inTime: '09:15', outTime: '18:00', status: 'present' },
+        { date: 'Thu, 24 Apr', inTime: '--', outTime: '--', status: 'leave' },
+        { date: 'Fri, 25 Apr', inTime: '09:00', outTime: '--', status: 'wfh' }
+    ];
+
+    // ==================== CALENDAR ====================
+    let currentMonth = 3; // April (0-based)
+    let currentYear = 2026;
+    const holidays = [14, 1]; // dates that are holidays
+
+    function renderCalendar() {
+        const monthNames = ['January','February','March','April','May','June',
+                           'July','August','September','October','November','December'];
+        document.getElementById('calMonthYear').textContent = `${monthNames[currentMonth]} ${currentYear}`;
+        
+        const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        const today = new Date();
+        
+        let startDay = firstDay === 0 ? 6 : firstDay - 1; // Monday start
+        
+        const calBody = document.getElementById('calBody');
+        calBody.innerHTML = '';
+        
+        let day = 1;
+        for (let row = 0; row < 6; row++) {
+            const tr = document.createElement('tr');
+            for (let col = 0; col < 7; col++) {
+                const td = document.createElement('td');
+                const cellIndex = row * 7 + col;
+                if (cellIndex >= startDay && day <= daysInMonth) {
+                    td.textContent = day;
+                    const isToday = today.getDate() === day && 
+                                   today.getMonth() === currentMonth && 
+                                   today.getFullYear() === currentYear;
+                    const isHoliday = holidays.includes(day);
+                    const isWeekend = col >= 5;
+                    
+                    if (isToday) td.classList.add('today');
+                    else if (isHoliday) td.classList.add('holiday');
+                    else if (isWeekend) td.classList.add('weekend');
+                    
+                    td.onclick = () => showNotification(`Selected: ${day} ${monthNames[currentMonth]} ${currentYear}`);
+                    day++;
+                }
+                tr.appendChild(td);
+            }
+            if (day > daysInMonth && row > 3) break;
+            calBody.appendChild(tr);
+        }
+    }
+
+    function prevMonth() {
+        currentMonth--;
+        if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+        renderCalendar();
+    }
+
+    function nextMonth() {
+        currentMonth++;
+        if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+        renderCalendar();
+    }
+
+    // ==================== EMPLOYEE DIRECTORY ====================
+    function renderEmployees(list) {
+        const grid = document.getElementById('empGrid');
+        grid.innerHTML = '';
+        list.forEach(emp => {
+            const div = document.createElement('div');
+            div.className = 'emp-item';
+            div.innerHTML = `
+                <div class="emp-avatar" style="background:${emp.color}">${emp.initial}</div>
+                <div class="emp-name">${emp.name}</div>
+            `;
+            div.onclick = () => showNotification(`${emp.name} - ${emp.dept}`);
+            grid.appendChild(div);
+        });
+    }
+
+    function filterEmployees(query) {
+        const filtered = employees.filter(e => 
+            e.name.toLowerCase().includes(query.toLowerCase()) ||
+            e.dept.toLowerCase().includes(query.toLowerCase())
+        );
+        renderEmployees(filtered);
+    }
+
+    // ==================== ATTENDANCE TABLE ====================
+    function renderAttendance() {
+        const tbody = document.getElementById('attendanceTableBody');
+        tbody.innerHTML = '';
+        attendanceData.forEach(a => {
+            const tr = document.createElement('tr');
+            const statusMap = {
+                present: 'Present',
+                absent: 'Absent',
+                leave: 'On Leave',
+                wfh: 'WFH'
+            };
+            tr.innerHTML = `
+                <td>${a.date}</td>
+                <td>${a.inTime}</td>
+                <td>${a.outTime}</td>
+                <td><span class="status-badge ${a.status}">${statusMap[a.status]}</span></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // ==================== CHARTS ====================
+    function initPayslipChart() {
+        const ctx = document.getElementById('payslipChart').getContext('2d');
+        const months = ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+        const data = [1,1,1,1,1,1,1,1,1,1,1,1];
+        const colors = [
+            '#1565C0','#1976D2','#1E88E5','#2196F3','#42A5F5','#64B5F6',
+            '#90CAF9','#BBDEFB','#0D47A1','#283593','#303F9F','#3949AB'
+        ];
+
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: months,
+                datasets: [{
+                    data: data,
+                    backgroundColor: colors,
+                    borderWidth: 1,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                cutout: '60%',
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) {
+                                return `${ctx.label}: Click to view`;
+                            }
+                        }
+                    }
+                },
+                onClick: (e, elements) => {
+                    if (elements.length > 0) {
+                        const idx = elements[0].index;
+                        showNotification(`Payslip: ${months[idx]} 2026/2027`);
+                    }
+                }
+            }
+        });
+    }
+
+    function initPMSChart() {
+        const ctx = document.getElementById('pmsChart').getContext('2d');
+        const labels = ['Q1', 'Q2', 'Q3', 'Q4', 'Annual'];
+        
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'E',
+                        data: [20, 35, 28, 45, 130],
+                        backgroundColor: '#E53935'
+                    },
+                    {
+                        label: 'MSE',
+                        data: [40, 55, 60, 70, 180],
+                        backgroundColor: '#FF9800'
+                    },
+                    {
+                        label: 'ME',
+                        data: [80, 95, 85, 100, 150],
+                        backgroundColor: '#4CAF50'
+                    },
+                    {
+                        label: 'E2',
+                        data: [30, 45, 50, 55, 120],
+                        backgroundColor: '#2196F3'
+                    },
+                    {
+                        label: 'SSE',
+                        data: [15, 20, 18, 25, 90],
+                        backgroundColor: '#9C27B0'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 10 } }
+                    },
+                    y: {
+                        grid: { color: '#f0f0f0' },
+                        ticks: { font: { size: 10 } }
+                    }
+                }
+            }
+        });
+    }
+
+    // ==================== PUNCH IN/OUT ====================
+    let isPunchedIn = false;
+    let inTime = null;
+
+    function togglePunch() {
+        const btn = document.getElementById('punchBtn');
+        const now = new Date();
+        const timeStr = now.toTimeString().slice(0, 5);
+        
+        if (!isPunchedIn) {
+            isPunchedIn = true;
+            inTime = timeStr;
+            document.getElementById('inTimeDisplay').textContent = timeStr;
+            btn.textContent = '🔴 Punch Out';
+            btn.className = 'punch-btn punch-out';
+            showNotification(`✅ Punched In at ${timeStr}`);
+        } else {
+            isPunchedIn = false;
+            document.getElementById('outTimeDisplay').textContent = timeStr;
+            btn.textContent = '🟢 Punch In';
+            btn.className = 'punch-btn punch-in';
+            showNotification(`👋 Punched Out at ${timeStr}`);
+        }
+    }
+
+    // ==================== SIDEBAR ====================
+    function toggleSection(header) {
+        const sub = header.nextElementSibling;
+        sub.classList.toggle('open');
+        const arrow = header.querySelector('span:last-child');
+        arrow.textContent = sub.classList.contains('open') ? '▾' : '▸';
+    }
+
+    function showSection(section) {
+        showNotification(`Navigating to: ${section.replace(/-/g,' ').toUpperCase()}`);
+        // Update active link
+        document.querySelectorAll('.sidebar-sub li a').forEach(a => a.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+
+    // ==================== MODALS ====================
+    function openLeaveModal() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('leaveFromDate').value = today;
+        document.getElementById('leaveToDate').value = today;
+        document.getElementById('leaveModal').classList.add('active');
+    }
+
+    function openPermissionModal() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('permDate').value = today;
+        document.getElementById('permissionModal').classList.add('active');
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
+    }
+
+    function submitLeave() {
+        const type = document.getElementById('leaveType').value;
+        const from = document.getElementById('leaveFromDate').value;
+        const to = document.getElementById('leaveToDate').value;
+        const reason = document.getElementById('leaveReason').value;
+        
+        if (!reason.trim()) {
+            showNotification('⚠️ Please enter a reason', '#FF9800');
+            return;
+        }
+        
+        closeModal('leaveModal');
+        showNotification(`✅ Leave Applied: ${type} from ${from} to ${to}`);
+        document.getElementById('leaveReason').value = '';
+    }
+
+    function submitPermission() {
+        const date = document.getElementById('permDate').value;
+        const from = document.getElementById('permFromTime').value;
+        const to = document.getElementById('permToTime').value;
+        const reason = document.getElementById('permReason').value;
+        
+        if (!reason.trim()) {
+            showNotification('⚠️ Please enter a reason', '#FF9800');
+            return;
+        }
+        
+        closeModal('permissionModal');
+        showNotification(`✅ Permission Applied: ${date} ${from} - ${to}`);
+        document.getElementById('permReason').value = '';
+    }
+
+    // Close modal on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(modal => {
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) closeModal(this.id);
+        });
+    });
+
+    // ==================== NOTIFICATIONS ====================
+    function showNotification(msg, bg = '#43A047') {
+        const notif = document.getElementById('notification');
+        notif.textContent = msg;
+        notif.style.background = bg;
+        notif.classList.add('show');
+        setTimeout(() => notif.classList.remove('show'), 3000);
+    }
+
+    // ==================== ZOOM ====================
+    let zoomLevel = 100;
+
+    function zoomIn() {
+        zoomLevel = Math.min(zoomLevel + 10, 150);
+        document.querySelector('.content-area').style.fontSize = (zoomLevel / 100) + 'em';
+    }
+
+    function zoomOut() {
+        zoomLevel = Math.max(zoomLevel - 10, 60);
+        document.querySelector('.content-area').style.fontSize = (zoomLevel / 100) + 'em';
+    }
+
+    function resetDashboard() {
+        zoomLevel = 100;
+        document.querySelector('.content-area').style.fontSize = '1em';
+        isPunchedIn = false;
+        const btn = document.getElementById('punchBtn');
+        btn.textContent = '🟢 Punch In';
+        btn.className = 'punch-btn punch-in';
+        document.getElementById('inTimeDisplay').textContent = '--:--';
+        document.getElementById('outTimeDisplay').textContent = '0.00';
+        showNotification('🔄 Dashboard Reset');
+    }
+
+    // ==================== USER MENU ====================
+    function toggleUserMenu() {
+        showNotification('👤 SAKTHIVEL.G | Manager | Innovation Engineering');
+    }
+
+    // ==================== LIVE CLOCK ====================
+    function updateClock() {
+        const now = new Date();
+        // Could update a clock display here
+    }
+
+    // ==================== INIT ====================
+    window.onload = function() {
+        renderCalendar();
+        renderEmployees(employees);
+        renderAttendance();
+        initPayslipChart();
+        initPMSChart();
+        setInterval(updateClock, 1000);
+        
+        // Set today's date in modals
+        const today = new Date().toISOString().split('T')[0];
+        if (document.getElementById('leaveFromDate')) {
+            document.getElementById('leaveFromDate').value = today;
+            document.getElementById('leaveToDate').value = today;
+        }
+        
+        showNotification('🏠 Welcome to ESS Portal - SAKTHIVEL.G');
+    };
+</script>
+
+</body>
+</html>
